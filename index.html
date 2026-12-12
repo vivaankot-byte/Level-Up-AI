@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101713"><meta name="description" content="Your personal strength, habits and progress dashboard.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
+<title>LEVEL UP AI</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1410;--panel:#17221b;--panel2:#202d24;--line:#304237;--text:#f2f7f3;--muted:#a9b9ad;--green:#55db91;--gold:#f3c969}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#132019,#0b100d 55%);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{padding:22px 18px 14px;max-width:900px;margin:auto}h1{font-size:25px;letter-spacing:1.5px;margin:0}h1 span{color:var(--green)}.sub{color:var(--muted);font-size:12px;letter-spacing:1.2px;margin-top:5px}
+main{max-width:900px;margin:auto;padding:0 14px 110px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0}.stat,.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}.stat b{font-size:24px;display:block;color:var(--green)}.stat small,.muted{color:var(--muted)}.progress{height:9px;background:#334139;border-radius:20px;overflow:hidden;margin:9px 0}.progress i{height:100%;display:block;background:var(--green);width:0}
+nav{position:fixed;bottom:0;left:0;right:0;background:#101914f2;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;gap:3px;padding:9px 5px calc(9px + env(safe-area-inset-bottom));z-index:3}
+nav button{border:0;background:none;color:var(--muted);font-size:11px;padding:8px 6px;border-radius:12px;flex:1;max-width:130px}nav button.active{background:var(--panel2);color:var(--green)}
+button,.btn{cursor:pointer}button.primary,.primary{background:var(--green);color:#092013;border:0;border-radius:12px;padding:12px 15px;font-weight:750}button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:11px}
+h2{font-size:21px;margin:12px 0 5px}h3{font-size:16px;margin:4px 0 8px}.muted{font-size:13px;line-height:1.5}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.stack{display:grid;gap:10px}.item{display:flex;align-items:center;gap:11px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:13px}.item input{width:21px;height:21px;accent-color:var(--green)}.item .grow{flex:1}.xp{color:var(--green);font-size:12px}.tag{font-size:11px;color:var(--green);border:1px solid #34744d;padding:4px 8px;border-radius:30px}
+input,textarea,select{width:100%;background:#0f1812;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit}textarea{min-height:85px;resize:vertical}label{font-size:13px;color:var(--muted);display:block;margin:10px 0 5px}.exercise{padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px}.exercise p{font-size:13px;color:var(--muted);margin:7px 0}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}
+.hidden{display:none!important}.notice{background:#1d3025;border:1px solid #315b40;padding:12px;border-radius:12px;font-size:13px;line-height:1.5}.log{border-left:3px solid var(--green);padding:9px 12px;background:var(--panel);border-radius:0 10px 10px 0;margin:9px 0;font-size:13px;white-space:pre-wrap}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+</style>
+</head>
+<body>
+<header><div class="row"><div><h1>LEVEL UP <span>AI</span></h1><div class="sub">YOUR PERSONAL DEVELOPMENT HUB</div></div><span class="tag">BEGINNER MODE</span></div></header>
+<main>
+<section id="home">
+<h2>Welcome back 👊</h2><p class="muted" id="today"></p>
+<div class="stats"><div class="stat"><b id="xp">0</b><small>DAILY XP</small></div><div class="stat"><b id="habitsCount">0/7</b><small>HABITS</small></div><div class="stat"><b id="workCount">0/6</b><small>WORKOUT</small></div></div>
+<div class="card"><div class="row"><strong>Today's XP progress</strong><strong id="xpFraction">0/100</strong></div><div class="progress"><i id="xpBar"></i></div><p class="muted">XP is a motivation score, not a measure of your worth.</p></div>
+<h3 style="margin-top:18px">Your priorities</h3>
+<div class="stack"><div class="item">✊ <div class="grow">Forearms & grip</div></div><div class="item">💪 <div class="grow">Shoulders, arms, back & traps</div></div><div class="item">🎯 <div class="grow">Build towards your first push-up</div></div><div class="item">🏃 <div class="grow">General athletic strength</div></div></div>
+<div class="notice" style="margin-top:14px">You already walk around 20,000 steps daily. Keep workouts short and recover well. You do not need to exercise hard every day.</div>
+</section>
+<section id="workout" class="hidden"><h2>Beginner workout</h2><p class="muted">15–20 minutes · 2–3 non-consecutive days per week, when rested. Warm up first.</p><div class="notice">Rest 60–90 seconds between sets. Use controlled movements and stop if you feel pain, dizziness or unusual discomfort.</div><div class="stack" id="exercises" style="margin-top:12px"></div><div class="actions"><button class="secondary" onclick="resetWorkout()">Reset workout checklist</button></div></section>
+<section id="habits" class="hidden"><h2>Daily habits</h2><p class="muted">Tick habits as you complete them. Your XP updates automatically.</p><div class="stack" id="habitList"></div><div class="actions"><button class="secondary" onclick="resetHabits()">Reset today's habits</button></div></section>
+<section id="critique" class="hidden"><h2>Critique room</h2><p class="muted">Use these prompts when you ask your coach for feedback in ChatGPT. This offline app does not run an AI model or upload photos.</p><div class="stack">
+<div class="card"><h3>👕 Outfit critique</h3><p class="muted">Send an outfit photo in ChatGPT. Ask for fit, colour matching, proportions and three practical upgrades.</p></div>
+<div class="card"><h3>💇 Hairstyle critique</h3><p class="muted">Ask about shape, length, styling and haircut ideas that suit your preferences.</p></div>
+<div class="card"><h3>🏋️ Fitness technique</h3><p class="muted">Share a safe exercise video or photo. Ask about positioning, control and form improvements.</p></div>
+<div class="card"><h3>🥗 Meal critique</h3><p class="muted">Ask about balance, variety and food that supports growth and activity. No calorie restriction.</p></div></div></section>
+<section id="progress" class="hidden"><h2>Progress tracker</h2><p class="muted">Starting baseline: wall push-ups 10–20 · knee plank 20–30 seconds · normal push-ups 0.</p>
+<div class="card"><h3>Log an update</h3><label>Wall or incline push-up repetitions</label><input id="pushups" type="number" min="0" placeholder="e.g. 15"><label>Knee plank (seconds)</label><input id="plank" type="number" min="0" placeholder="e.g. 30"><label>Grip progress / observations</label><input id="grip" placeholder="How is your grip improving?"><label>Other notes</label><textarea id="notes" placeholder="Energy, exercise improvements, challenges..."></textarea><div class="actions"><button class="primary" onclick="saveProgress()">Save progress</button></div></div>
+<div class="card" style="margin-top:12px"><h3>Weekly review</h3><label>What went well, what was difficult, and what will you work on next week?</label><textarea id="review" placeholder="Write your weekly reflection..."></textarea><button class="primary" style="margin-top:10px;width:100%" onclick="saveReview()">Save weekly review</button></div>
+<h3 style="margin-top:18px">Progress history</h3><div id="history"></div>
+<div class="notice" style="margin-top:14px">Photo reviews every 2–4 weeks are optional. Compare similar lighting, distance and posture. Focus on strength, technique and posture, not weight. Keep photos private and share only what you're comfortable sharing.</div>
+</section>
+<footer>LEVEL UP AI · Built for consistency, strength and healthy progress.</footer>
+</main>
+<nav><button class="active" data-tab="home">⌂<br>Home</button><button data-tab="workout">✚<br>Workout</button><button data-tab="habits">✓<br>Habits</button><button data-tab="critique">☆<br>Critique</button><button data-tab="progress">↗<br>Progress</button></nav>
+<script>
+const habitDefs=[["train","Workout or recovery",25],["grip","Forearm and grip practice",15],["meals","Eat regular balanced meals",15],["water","Drink water throughout the day",10],["sleep","Aim for 8–10 hours of sleep",20],["posture","Practise comfortable posture",10],["rest","Take breaks and recover",5]];
+const exDefs=[["Wall push-ups","2 × 10","Hands on wall, body straight. Progress gradually to a lower, sturdy incline."],["Backpack rows","2 × 10","Use a light backpack. Pull towards your waist without twisting."],["Dumbbell shoulder press","2 × 10","Use 1.5 kg dumbbells. Press smoothly without arching your back."],["Dumbbell curls","2 × 12","Keep elbows close to your sides. Avoid swinging."],["Hand gripper","2 × 10 each hand","Controlled squeezes. Do not train to pain or failure."],["Knee plank","2 × 15–20 sec","Keep your body aligned. Stop before your form breaks."]];
+const todayKey=()=>new Date().toLocaleDateString("en-CA");
+let data={date:todayKey(),habits:{},workout:{},history:[],reviews:[]};
+try{const saved=JSON.parse(localStorage.getItem("levelup-data")||"null");if(saved)data={...data,...saved};}catch(e){}
+if(data.date!==todayKey()){data.date=todayKey();data.habits={};data.workout={};}
+function persist(){localStorage.setItem("levelup-data",JSON.stringify(data));render();}
+function render(){
+const xp=habitDefs.reduce((s,h)=>s+(data.habits[h[0]]?h[2]:0),0),n=habitDefs.filter(h=>data.habits[h[0]]).length,w=exDefs.filter((_,i)=>data.workout[i]).length,total=habitDefs.reduce((s,h)=>s+h[2],0);
+document.getElementById("xp").textContent=xp;document.getElementById("habitsCount").textContent=n+"/7";document.getElementById("workCount").textContent=w+"/6";document.getElementById("xpFraction").textContent=xp+"/"+total;document.getElementById("xpBar").style.width=(xp/total*100)+"%";
+document.getElementById("today").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+document.getElementById("habitList").innerHTML=habitDefs.map(h=>`<label class="item"><input type="checkbox" ${data.habits[h[0]]?"checked":""} onchange="toggleHabit('${h[0]}',this.checked)"><span class="grow">${h[1]}<br><small class="xp">+${h[2]} XP</small></span></label>`).join("");
+document.getElementById("exercises").innerHTML=exDefs.map((e,i)=>`<div class="exercise"><div class="row"><strong>${e[0]}</strong><input style="width:22px;height:22px" type="checkbox" ${data.workout[i]?"checked":""} onchange="toggleWorkout(${i},this.checked)"></div><strong class="xp">${e[1]}</strong><p>${e[2]}</p></div>`).join("");
+document.getElementById("history").innerHTML=data.history.length?data.history.slice().reverse().map(x=>`<div class="log">${escapeHtml(x)}</div>`).join(""):"<p class='muted'>No progress updates saved yet.</p>";
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function toggleHabit(id,v){data.habits[id]=v;persist()}function toggleWorkout(i,v){data.workout[i]=v;persist()}
+function resetHabits(){if(confirm("Reset today's habits?")){data.habits={};persist()}}
+function resetWorkout(){data.workout={};persist()}
+function saveProgress(){const p=document.getElementById("pushups").value,pl=document.getElementById("plank").value,g=document.getElementById("grip").value,n=document.getElementById("notes").value;if(p===""&&pl===""&&!g&&!n){alert("Add at least one progress detail first.");return}data.history.push(`${new Date().toLocaleString()}\nPush-ups: ${p||"—"}\nKnee plank: ${pl?pl+" seconds":"—"}\nGrip: ${g||"—"}\nNotes: ${n||"—"}`);persist();["pushups","plank","grip","notes"].forEach(id=>document.getElementById(id).value="");}
+function saveReview(){const v=document.getElementById("review").value.trim();if(!v){alert("Write a short reflection first.");return}data.reviews.push(`${new Date().toLocaleDateString()}: ${v}`);data.history.push("WEEKLY REVIEW\n"+data.reviews[data.reviews.length-1]);document.getElementById("review").value="";persist();alert("Weekly review saved on this device.");}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));document.getElementById(b.dataset.tab).classList.remove("hidden");document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));window.scrollTo(0,0)}));
+render();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body></html>
